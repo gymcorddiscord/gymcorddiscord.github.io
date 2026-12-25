@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gymcord</title>
+<meta name="description" content="Gymcord Fantasy, the gymnastics event calendar, gymnast stats and tools for league hosts, all in one place.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  /* Same colors as Gymcord Fantasy: gray first, green for the one main button. */
+  :root{
+    --bg-0:#0a0a13; --bg-1:#131320; --bg-2:#1c1c2e; --bg-3:#27273d;
+    --text:#f5f5fa; --text-2:#a3a3bf; --text-3:#8f8fae;
+    --line:#2a2a42; --line-2:#35354f;
+    --action:#1e8259; --action-hover:#1a7350; --good:#3fc48d; --bar:#4a4a6b;
+    --logo-edge:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff);
+  }
+  :root[data-theme="light"]{
+    --bg-0:#f8f9fc; --bg-1:#ffffff; --bg-2:#f3f4f6; --bg-3:#e5e7eb;
+    --text:#1f2937; --text-2:#52525b; --text-3:#5f6673;
+    --line:#e2e4e9; --line-2:#cfd3da;
+    --good:#17704b; --bar:#c3c7d1; --logo-edge:none;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg-0);color:var(--text);font:400 16px/1.5 "M PLUS 1p",Arial,Helvetica,sans-serif;}
+  button{font:inherit;color:inherit;cursor:pointer;}
+  h1,h2,h3,p,ol,ul{margin:0;padding:0;}
+  ol,ul{list-style:none;}
+  a{color:inherit;}
+  :focus-visible{outline:3px solid var(--text);outline-offset:3px;}
+  .ic{width:20px;height:20px;flex:none;color:var(--text-3);}
+  .inner{max-width:1040px;margin:0 auto;padding:0 24px;}
+
+  header{background:var(--bg-1);border-bottom:1px solid var(--line);}
+  header .inner{height:64px;display:flex;align-items:center;gap:10px;}
+  header img{width:36px;height:36px;border-radius:10px;}
+  header span{font-weight:700;font-size:18px;}
+  .theme{margin-left:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);display:grid;place-items:center;}
+  .theme span{display:grid;}
+  .theme .ic{color:var(--text);}
+  :root[data-theme="light"] .theme .moon,:root:not([data-theme="light"]) .theme .sun{display:none;}
+
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:32px;align-items:center;padding-top:56px;padding-bottom:56px;}
+  .hero h1{font-size:44px;line-height:1.15;font-weight:700;letter-spacing:-.01em;text-wrap:balance;}
+  .hero .first{margin-top:14px;color:var(--text-2);max-width:460px;text-wrap:pretty;}
+  .go{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--action);color:#fff;font-weight:700;text-decoration:none;}
+  .go:hover{background:var(--action-hover);}
+  .go.quiet{background:var(--bg-2);color:var(--text);border:1px solid var(--line-2);}
+  .go.quiet:hover{background:var(--bg-3);}
+  .acts{display:flex;align-items:flex-start;gap:12px;margin-top:26px;}
+  .acts div{display:flex;flex-direction:column;text-align:center;}
+  .acts small{margin-top:6px;font-size:14px;color:var(--text-3);}
+
+
+  .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;}
+  .card{background:var(--bg-1);border:1px solid var(--line);border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;min-width:0;}
+  .card h2,.card h3{display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:700;}
+  .card p{font-size:14px;color:var(--text-2);}
+  a.card{text-decoration:none;transition:background-color .15s;}
+  a.card:hover{background:var(--bg-2);}
+  .card h2>a,.card h3>a{display:flex;align-items:center;gap:8px;flex:1;min-height:44px;margin:-10px 0;text-decoration:none;}
+  .card h2>a:hover,.card h3>a:hover{text-decoration:underline;text-underline-offset:3px;}
+  a.card h2::after,a.card h3::after,.card h2>a::after,.card h3>a::after{content:"";width:8px;height:8px;margin-left:auto;margin-right:3px;border:solid var(--text-3);border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;}
+
+  .meets{grid-column:span 7;}
+  .quiz{grid-column:span 5;}
+  .stats{grid-column:span 5;}
+  .moves{grid-column:span 7;}
+  .slot{grid-column:span 5;}
+  .pair{grid-column:span 7;display:grid;gap:16px;}
+
+  .card .day{margin:14px 0 4px;font-size:14px;font-weight:400;color:var(--text-3);}
+  .meet{display:flex;align-items:center;gap:14px;min-height:48px;border-top:1px solid var(--line);font-size:14px;}
+  .meet .logos{width:64px;flex:none;display:flex;justify-content:center;gap:8px;}
+  .logo{width:28px;height:28px;object-fit:contain;filter:var(--logo-edge);}
+  .meet b{flex:1;min-width:0;line-height:1.35;padding:6px 0;}
+  .meet time{flex:none;color:var(--text-2);font-variant-numeric:tabular-nums;}
+  .meets [hidden]{display:none;}
+
+  .quiz .ask{margin:16px 0 14px;font-size:20px;line-height:1.35;color:var(--text);}
+  .pick{position:relative;overflow:hidden;width:100%;min-height:52px;margin-top:8px;padding:0 14px;display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:700;}
+  .pick:not([aria-disabled]):hover{border-color:var(--text-3);}
+  .pick[aria-disabled]{cursor:default;}
+  .pick .fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--bg-3);transition:width .5s cubic-bezier(.2,0,0,1);}
+  .pick>*{position:relative;}
+  .pick .fill{position:absolute;}
+  .pick .val{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:400;color:var(--text-2);}
+  .pick.right .val{color:var(--good);font-weight:700;}
+  .pick .val .ic{color:var(--good);width:18px;height:18px;}
+  .pick.mine{border-color:var(--text-3);}
+  .quiz .say{margin-top:14px;min-height:42px;}
+
+  .wall{display:grid;grid-template-columns:repeat(8,28px);justify-content:space-between;gap:18px 0;margin-top:auto;padding-top:20px;}
+  .chart{height:104px;margin-top:18px;display:flex;align-items:flex-end;gap:4px;}
+  .chart i{flex:1;background:var(--bar);border-radius:3px 3px 0 0;}
+  .chart i.on{background:var(--text);}
+  .years{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--text-3);}
+  .stats p{margin-top:8px;}
+  .moves p{margin-top:14px;}
+
+  .label{margin:44px 0 14px;font-size:20px;line-height:1.3;font-weight:700;}
+  .pair p,.slot p{margin-top:8px;}
+  .reels{margin:12px 0 0;font-size:14px;}
+  .reels li{display:flex;gap:10px;align-items:center;min-height:32px;line-height:1.3;}
+  .reels span{width:22px;text-align:center;flex:none;font-size:16px;}
+  .spin{align-self:flex-start;margin-top:14px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--line-2);background:var(--bg-2);font-weight:700;font-size:14px;}
+  .spin:hover{background:var(--bg-3);}
+
+  footer{margin-top:56px;border-top:1px solid var(--line);color:var(--text-3);font-size:14px;}
+  footer .inner{padding-top:24px;padding-bottom:32px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;}
+
+  footer nav{display:flex;gap:24px;}
+  footer nav a{padding:10px 0;margin:-10px 0;}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:minmax(0,1fr) 300px;}
+    .hero h1{font-size:36px;}
+    .meets,.quiz,.stats,.moves,.slot,.pair{grid-column:span 12;}
+  }
+  @media (max-width:640px){
+    .inner{padding:0 16px;}
+    .hero{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:28px;padding-bottom:36px;}
+    .hero h1{font-size:34px;}
+    .acts{flex-direction:column;align-items:stretch;}
+    .card{padding:18px;}
+    .meet{gap:10px;}
+    .meet .logos{width:60px;gap:4px;}
+    .extra{display:none;}
+    footer .inner{padding:20px 16px 28px;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+<script>
+  (function(){
+    var t=null;try{t=localStorage.getItem("gymcordHomeTheme");}catch(e){}
+    if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
+    document.documentElement.setAttribute("data-theme",t);
+  })();
+</script>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <img src="logo.png" alt=""><span>Gymcord</span>
+    <button type="button" class="theme" id="theme" aria-label="Switch between light and dark"><span class="moon"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z"/></svg></span><span class="sun"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg></span></button>
+  </div>
+</header>
+
+<main class="inner">
+  <section class="hero" id="hero">
+    <div>
+      <h1 id="headline">Bite any cups today?</h1>
+      <script>
+        /* A different one each visit. Same list as GREETINGS in Gymcord Fantasy's pages/Home.tsx. */
+        (function(m){document.getElementById("headline").textContent=m[Math.floor(Math.random()*m.length)];})([
+          "Bite any cups today?","You're the special-list.","Balance is your superpower.","Take a deep breath.",
+          "Let it flow.","Just beam yourself.","Confidence is your best skill."
+        ]);
+      </script>
+      <p class="first">Try Gymcord Fantasy, the new fantasy gymnastics app made by Gymcord for Gymcord. It's free with no ads.</p>
+      <div class="acts">
+        <a class="go" href="https://gymcorddiscord.github.io/fantasy/">Open Gymcord Fantasy</a>
+        <div><a class="go quiet" href="host/" aria-describedby="notraining">Host a league</a><small id="notraining">No training required</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card meets">
+      <h2><a href="https://gymcorddiscord.github.io/gymcord-meet-calendar/"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,28H188V24a12,12,0,0,0-24,0v4H92V24a12,12,0,0,0-24,0v4H48A20,20,0,0,0,28,48V208a20,20,0,0,0,20,20H208a20,20,0,0,0,20-20V48A20,20,0,0,0,208,28ZM68,52a12,12,0,0,0,24,0h72a12,12,0,0,0,24,0h16V76H52V52ZM52,204V100H204V204Z"/></svg><span id="meetsTitle">Event calendar</span></a></h2>
+      <div id="meets"><p style="margin-top:14px">NCAA, elite and international events, all in one calendar.</p></div>
+    </section>
+
+    <section class="card quiz">
+      <h2><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M144,180a16,16,0,1,1-16-16A16,16,0,0,1,144,180Zm92-52A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-24,0a84,84,0,1,0-84,84A84.09,84.09,0,0,0,212,128ZM128,64c-24.26,0-44,17.94-44,40v4a12,12,0,0,0,24,0v-4c0-8.82,9-16,20-16s20,7.18,20,16-9,16-20,16a12,12,0,0,0-12,12v8a12,12,0,0,0,23.73,2.56C158.31,137.88,172,122.37,172,104,172,81.94,152.26,64,128,64Z"/></svg>Question of the day</h2>
+      <p class="ask" id="ask"></p>
+      <div id="picks"></div>
+      <p class="say" id="say" role="status">Pick one to see the answer.</p>
+    </section>
+
+    <a class="card stats" href="https://gymcorddiscord.github.io/fantasy/#/public/gymnasts">
+      <h2><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,196h-4V40a12,12,0,0,0-12-12H152a12,12,0,0,0-12,12V76H96A12,12,0,0,0,84,88v36H48a12,12,0,0,0-12,12v60H32a12,12,0,0,0,0,24H224a12,12,0,0,0,0-24ZM164,52h32V196H164Zm-56,48h32v96H108ZM60,148H84v48H60Z"/></svg>Gymnast stats</h2>
+      <p>Gymcord members can look up averages, NQS and every score for college gymnasts.</p>
+      <div class="wall" id="wall"></div>
+    </a>
+
+    <a class="card moves" href="https://gymcorddiscord.github.io/ncaa-gym-transfers/">
+      <h2><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M248.92,104,215.3,66.62A20,20,0,0,0,200.44,60H140V32a12,12,0,0,0-24,0V60H40A20,20,0,0,0,20,80v64a20,20,0,0,0,20,20h76v60a12,12,0,0,0,24,0V164h60.44a20,20,0,0,0,14.86-6.62L248.92,120A12,12,0,0,0,248.92,104Zm-50.26,36H44V84H198.66l25.2,28Z"/></svg>Transfer portal</h2>
+      <div class="chart" aria-hidden="true"><i style="height:2%"></i><i style="height:2%"></i><i style="height:2%"></i><i style="height:5%"></i><i style="height:13%"></i><i style="height:17%"></i><i style="height:12%"></i><i style="height:9%"></i><i style="height:19%"></i><i style="height:14%"></i><i style="height:17%"></i><i style="height:12%"></i><i style="height:14%"></i><i style="height:20%"></i><i style="height:27%"></i><i style="height:20%"></i><i style="height:47%"></i><i style="height:54%"></i><i style="height:82%"></i><i style="height:62%"></i><i style="height:100%" class=on></i></div>
+      <div class="years" aria-hidden="true"><span>2006</span><span>2026</span></div>
+      <p>104 gymnasts entered the transfer portal in 2026, the most of any year so far. See who left and where they went.</p>
+    </a>
+  </div>
+
+  <h2 class="label">Running a league?</h2>
+  <div class="grid">
+    <section class="card slot">
+      <h3><a href="https://gymcorddiscord.github.io/gymcord-fantasy-slot-machine/"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,68c-1.88,0-3.76.08-5.62.22a95.72,95.72,0,0,0-21.24-24C110,12.6,56.56,19.8,54.3,20.12a12,12,0,0,0-5,21.86C64.52,52.1,72.13,68.45,75.71,85a76,76,0,1,0,67.22,127.43A76,76,0,1,0,176,68Zm-22.76,53.06A76.78,76.78,0,0,0,141,105.59a52.11,52.11,0,0,1,16.14-10,106.78,106.78,0,0,1,5.12,18.9A12,12,0,0,0,153.24,121.06ZM134.19,63a70.79,70.79,0,0,1,11.23,11.46A76.31,76.31,0,0,0,121,91.55,75.37,75.37,0,0,0,100.19,85C97.72,71.05,93,56.65,84.58,44,99.78,45.68,118.75,50.48,134.19,63ZM88,212a52,52,0,0,1-9.53-103.11,173.37,173.37,0,0,1-.75,21.59,12,12,0,0,0-5.09,23.38,56.27,56.27,0,0,0,30.74,0,12,12,0,0,0-1.5-23.36,193.45,193.45,0,0,0,.69-20.41A52,52,0,0,1,88,212Zm88-16a51.92,51.92,0,0,1-19.24-3.68,75.83,75.83,0,0,0,4-54.43,56.36,56.36,0,0,0,30.66,0,12,12,0,0,0-4.79-23.42,136.4,136.4,0,0,0-5.12-22.15A52,52,0,0,1,176,196Z"/></svg>Slot machine</a></h3>
+      <p>Spin for a theme, a draft style and a rule for your next league.</p>
+      <ul class="reels" id="reels" aria-live="polite"></ul>
+      <button type="button" class="spin" id="spin">Spin</button>
+    </section>
+    <div class="pair">
+    <a class="card" href="https://gymcorddiscord.github.io/gymcord-league-rules-wizard/">
+      <h3><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M92,92a12,12,0,0,1,12-12h60a12,12,0,0,1,0,24H104A12,12,0,0,1,92,92Zm12,52h60a12,12,0,0,0,0-24H104a12,12,0,0,0,0,24Zm132,48a36,36,0,0,1-36,36H88a36,36,0,0,1-36-36V64a12,12,0,0,0-24,0c0,3.73,3.35,6.51,3.38,6.54l-.18-.14h0A12,12,0,1,1,16.81,89.59h0C15.49,88.62,4,79.55,4,64A36,36,0,0,1,40,28H176a36,36,0,0,1,36,36V164h4a12,12,0,0,1,7.2,2.4C224.51,167.38,236,176.45,236,192ZM92.62,172.2A12,12,0,0,1,104,164h84V64a12,12,0,0,0-12-12H73.94A35.88,35.88,0,0,1,76,64V192a12,12,0,0,0,24,0c0-3.58-3.17-6.38-3.2-6.4A12,12,0,0,1,92.62,172.2ZM212,192a7.69,7.69,0,0,0-1.24-4h-87a30.32,30.32,0,0,1,.26,4,35.84,35.84,0,0,1-2.06,12H200A12,12,0,0,0,212,192Z"/></svg>League rules wizard</h3>
+      <p>For Gymlytics leagues only. Answer a few questions and get your rules written up, ready to post in Discord.</p>
+    </a>
+    <a class="card" href="https://gymcorddiscord.github.io/gymcord-fantasy-host-guide/">
+      <h3><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M172,164a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,164Zm-12-52H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24Zm60-64V216a20,20,0,0,1-20,20H56a20,20,0,0,1-20-20V48A20,20,0,0,1,56,28H90.53a51.88,51.88,0,0,1,74.94,0H200A20,20,0,0,1,220,48ZM100.29,60h55.42a28,28,0,0,0-55.42,0ZM196,52H178.59A52.13,52.13,0,0,1,180,64v8a12,12,0,0,1-12,12H88A12,12,0,0,1,76,72V64a52.13,52.13,0,0,1,1.41-12H60V212H196Z"/></svg>Host setup checklist</h3>
+      <p>For Gymlytics leagues only. Set up roles, reaction roles and private channels, one step at a time.</p>
+    </a>
+    </div>
+  </div>
+</main>
+
+<footer><div class="inner"><span>Made with &lt;3 by Gymcord</span><nav aria-label="About"><a href="https://gymcorddiscord.github.io/fantasy/#/credits">Credits</a><a href="https://gymcorddiscord.github.io/gymcord-home/terms.html">Terms &amp; Privacy</a></nav></div></footer>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function logo(slug){var i=el("img","logo");i.src="logos/"+slug+".png";i.alt="";i.width=28;i.height=28;return i;}
+
+  /* ---- Light and dark ---- */
+  $("theme").addEventListener("click",function(){
+    var r=document.documentElement,t=r.getAttribute("data-theme")==="light"?"dark":"light";
+    r.setAttribute("data-theme",t);
+    try{localStorage.setItem("gymcordHomeTheme",t);}catch(e){}
+  });
+
+  /* ---- Next meets, from the event calendar's own file ---- */
+  var SLUGS={"centenary-college":"centenary","cortland-state":"cortland","ithaca-college":"ithaca","north-carolina-state":"n-c-state","nc-state":"n-c-state","pennsylvania":"penn","s-e-missouri":"semo","southern-conn":"southern-connecticut","springfield-college":"springfield","ursinus-college":"ursinus","william-mary":"william-and-mary"};
+  var KNOWN="air-force alabama alaska arizona arizona-state arkansas auburn ball-state boise-state bowling-green bridgeport brockport brown byu california centenary central-michigan clemson cornell cortland denver eastern-michigan florida george-washington georgia greenville gustavus-adolphus hamline illinois illinois-state iowa ithaca kent-state kentucky liu lsu maryland michigan michigan-state minnesota missouri n-c-state nebraska new-hampshire north-carolina northern-illinois ohio-state oklahoma oregon-state penn penn-state pittsburgh rhode-island-college rutgers sacramento-state san-jose-state seattle-pacific semo simpson southern-connecticut southern-utah springfield stanford temple texas-state texas-woman-s towson uc-davis ucla uic ursinus utah utah-state utica uw-eau-claire uw-la-crosse uw-oshkosh uw-stout uw-whitewater washington west-chester west-virginia western-michigan wilberforce william-and-mary winona-state yale".split(" ");
+  function slugs(name){
+    if(name.indexOf("@")<0)return [];
+    return name.split(/,\s*and\s+|,\s*|\s+and\s+|\s*@\s*/).map(function(t){
+      var s=t.toLowerCase().replace(/[^a-z]+/g,"-").replace(/^-|-$/g,"");return SLUGS[s]||s;
+    }).filter(function(s){return KNOWN.indexOf(s)>=0;});
+  }
+  function when(s){return s.length===10?new Date(s+"T00:00"):new Date(s);}
+  function dayNo(d){return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);}
+  function fmt(d,o){return new Intl.DateTimeFormat("en-US",o).format(d);}
+
+  function showMeets(all,now){
+    /* NCAA meets only: the shared calendar can hold anything its editors add. */
+    var ncaa=all.filter(function(e){return e.start&&e.summary&&(e.ncaa===true||/\bRegional\b|^NCAA National Championships/.test(e.summary));}).map(function(e){
+      return {name:String(e.summary).replace(/\s*@\s*/," at "),raw:String(e.summary),start:when(e.start),end:when(e.end||e.start),allDay:e.start.length===10};
+    }).sort(function(a,b){return a.start-b.start;});
+    var next=ncaa.filter(function(e){return e.end>now;});
+    if(!next.length)return;
+    var box=$("meets"),last=null,list;box.textContent="";$("meetsTitle").textContent="Next meets";
+    next.slice(0,5).forEach(function(e,i){
+      var d=dayNo(e.start);
+      if(d!==last){last=d;var away=d-dayNo(now);box.appendChild(el("h3","day",fmt(e.start,{weekday:"long",month:"long",day:"numeric"})+(away<=0?", today":away===1?", tomorrow":", in "+away+" days")));list=el("ul");box.appendChild(list);}
+      var li=el("li","meet"+(i===4?" extra":"")),ls=el("span","logos");
+      var s=slugs(e.raw);if(s.length>2)s=[s[0],s[s.length-1]];
+      s.forEach(function(x){ls.appendChild(logo(x));});
+      if(!s.length)ls.innerHTML='<svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232,60H212V48a12,12,0,0,0-12-12H56A12,12,0,0,0,44,48V60H24A20,20,0,0,0,4,80V96a44.05,44.05,0,0,0,44,44h.77A84.18,84.18,0,0,0,116,195.15V212H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24H140V195.11c30.94-4.51,56.53-26.2,67-55.11h1a44.05,44.05,0,0,0,44-44V80A20,20,0,0,0,232,60ZM28,96V84H44v28c0,1.21,0,2.41.09,3.61A20,20,0,0,1,28,96Zm160,15.1c0,33.33-26.71,60.65-59.54,60.9A60,60,0,0,1,68,112V60H188ZM228,96a20,20,0,0,1-16.12,19.62c.08-1.5.12-3,.12-4.52V84h16Z"/></svg>';
+      li.appendChild(ls);li.appendChild(el("b",null,e.name));
+      li.appendChild(el("time",null,e.allDay?"Time TBD":fmt(e.start,{hour:"numeric",minute:"2-digit"})));
+      list.appendChild(li);
+    });
+  }
+  (function(){
+    fetch("https://gymcorddiscord.github.io/gymcord-meet-calendar/events.json").then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(d){showMeets(d.events||[],new Date());}).catch(function(){});
+  })();
+
+  /* ---- Question of the day. It changes at midnight. ----
+     No score facts here: those are for members. Numbers: the event calendar and transfer portal pages, checked December 24, 2026. */
+  var Q=[
+    ["Which day of the week has the most college meets this season?",[["Friday",null,155],["Saturday",null,74],["Sunday",null,116]]],
+    ["Which of these schools has taken in the most transfers since 2006?",[["Clemson","clemson",14],["Maryland","maryland",15],["Nebraska","nebraska",17]]],
+    ["Which of these cities hosts an NCAA regional this season?",[["Salt Lake City",null,0," "],["Tuscaloosa",null,0," "],["Raleigh",null,1,"Regional host"]]],
+    ["Which of these schools has taken in the most Utah State transfers since 2006?",[["Temple","temple",2],["Clemson","clemson",6],["BYU","byu",1]]],
+    ["Which of these schools has the most home meets this season?",[["Michigan State","michigan-state",6],["Michigan","michigan",4],["Central Michigan","central-michigan",3]]],
+    ["Which of these schools took in the most transfers in 2026?",[["Arkansas","arkansas",4],["Nebraska","nebraska",7],["Maryland","maryland",5]]],
+    ["Which of these schools took in the most transfers in 2025?",[["Missouri","missouri",3],["Gustavus Adolphus","gustavus-adolphus",2],["Maryland","maryland",5]]],
+    ["Which of these schools has taken in the most Bridgeport transfers since 2006?",[["LIU","liu",3],["Ohio State","ohio-state",1],["Temple","temple",4]]],
+    ["Which of these schools has had the most gymnasts transfer out since 2006?",[["Georgia","georgia",12],["Kentucky","kentucky",18],["Maryland","maryland",13]]]
+  ];
+  (function(){
+    var i=dayNo(new Date())-20811;i=((i%Q.length)+Q.length)%Q.length;
+    var q=Q[i],o=q[1],best=o.reduce(function(a,b){return b[2]>a[2]?b:a;}),box=$("picks");
+    $("ask").textContent=q[0];
+    var lo=Math.min.apply(null,o.map(function(x){return x[2];})),close=lo>30&&best[2]-lo<1;
+    o.forEach(function(x){
+      var b=el("button","pick");b.type="button";b.appendChild(el("span","fill"));if(x[1])b.appendChild(logo(x[1]));b.appendChild(el("span",null,x[0]));
+      b.addEventListener("click",function(){
+        if(b.getAttribute("aria-disabled"))return;
+        [].forEach.call(box.children,function(c,j){
+          var y=o[j],v=el("span","val");c.setAttribute("aria-disabled","true");
+          if(y===best){c.classList.add("right");v.innerHTML='<svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>';}
+          v.appendChild(document.createTextNode(y[3]||(close?y[2].toFixed(3):y[2])));c.appendChild(v);
+          if(!y[3])c.querySelector(".fill").style.width=(close?60+40*(y[2]-lo)/(best[2]-lo):100*y[2]/best[2])+"%";
+        });
+        b.classList.add("mine");
+        $("say").textContent=(x===best?"Yes, it's "+best[0]+"!":"Nope, it's "+best[0]+".")+" Come back tomorrow for another one.";
+      });
+      box.appendChild(b);
+    });
+  })();
+
+  "lsu utah air-force georgia yale oregon-state iowa florida alaska oklahoma penn-state ucla brown denver michigan clemson nebraska towson kentucky byu simpson auburn temple washington".split(" ").forEach(function(s){$("wall").appendChild(logo(s));});
+
+  /* ---- Small slot machine. Same choices as the full one. ---- */
+  var REELS=[
+    [["🐾","Animal mascots only"],["🔴","Red schools only"],["🐘","SEC schools only"],["👟","Adidas schools only"],["🌲","Former & current Pac-12"],["🧢","Non Power 4 only"],["🤠","Gymnasts from Texas"],["🌱","Underclasswomen only"],["👑","Upperclasswomen only"],["💼","Business majors only"]],
+    [["🐍","Snake"],["🎮","Draft order determined by a game"],["🎡","Wheelie decides who goes next"],["🏫","Each round is a different class"],["🗺️","Each round is a different conference"],["🔤","Each player takes a letter"],["🦅","Each player takes a mascot"],["🎨","Each player takes a color"],["💰","Auction/Salary cap draft"]],
+    [["🚫","No trades"],["🔟","10 up / 5 count"],["🔢","20 up / 5 count"],["🔀","At least 3 transfers"],["🐣","At least 3 freshmen"],["☝️","One and done"]]
+  ];
+  (function(){
+    var ul=$("reels"),btn=$("spin"),rows=REELS.map(function(r,i){var li=el("li"),e=el("span"),t=el("b");e.setAttribute("aria-hidden","true");li.appendChild(e);li.appendChild(t);ul.appendChild(li);return [e,t];});
+    function put(i,c){rows[i][0].textContent=c[0];rows[i][1].textContent=c[1];}
+    function any(i){return REELS[i][Math.floor(Math.random()*REELS[i].length)];}
+    [0,0,5].forEach(function(n,i){put(i,REELS[i][n]);});
+    btn.addEventListener("click",function(){
+      if(calm){REELS.forEach(function(r,i){put(i,any(i));});return;}
+      btn.disabled=true;ul.setAttribute("aria-busy","true");
+      var n=0,t=setInterval(function(){
+        n++;for(var i=0;i<3;i++)if(n<=6+i*4)put(i,any(i));
+        if(n>=14){clearInterval(t);btn.disabled=false;ul.removeAttribute("aria-busy");}
+      },80);
+    });
+  })();
+})();
+</script>
+</body>
+</html>

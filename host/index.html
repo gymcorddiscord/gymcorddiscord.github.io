@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Host a league | Gymcord Fantasy</title>
+<meta name="description" content="Any Gymcord member can host a fantasy gymnastics league. You pick the rules, and the site does the work.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  :root{
+    --bg-0:#0a0a13; --bg-1:#131320; --bg-2:#1c1c2e; --bg-3:#27273d;
+    --text:#f5f5fa; --text-2:#a3a3bf; --text-3:#8f8fae;
+    --line:#2a2a42; --line-2:#35354f;
+    --action:#1e8259; --action-hover:#1a7350; --good:#3fc48d; --bar:#4a4a6b;
+    --logo-edge:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff);
+  }
+  :root[data-theme="light"]{
+    --bg-0:#f8f9fc; --bg-1:#ffffff; --bg-2:#f3f4f6; --bg-3:#e5e7eb;
+    --text:#1f2937; --text-2:#52525b; --text-3:#5f6673;
+    --line:#e2e4e9; --line-2:#cfd3da;
+    --good:#17704b; --bar:#c3c7d1; --logo-edge:none;
+  }
+  :root{--dc:#313338;--dc-in:#2b2d31;--dc-text:#dbdee1;--dc-name:#f2f3f5;--dc-btn:#4e5058;--dc-edge:#1e1f22;--dc-chip:#3f4248;}
+  :root[data-theme="light"]{--dc:#ffffff;--dc-in:#f2f3f5;--dc-text:#313338;--dc-name:#060607;--dc-btn:#e3e5e8;--dc-edge:#cfd3da;--dc-chip:#e3e5e8;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg-0);color:var(--text);font:400 16px/1.5 "M PLUS 1p",Arial,Helvetica,sans-serif;}
+  button,input{font:inherit;color:inherit;}
+  button{cursor:pointer;}
+  h1,h2,h3,p,ol,ul,fieldset{margin:0;padding:0;border:0;}
+  fieldset{min-width:0;}
+  ol,ul{list-style:none;}
+  a{color:inherit;}
+  :focus-visible{outline:3px solid var(--text);outline-offset:3px;}
+  .ic{width:20px;height:20px;flex:none;color:var(--text-3);}
+  .inner{max-width:1040px;margin:0 auto;padding:0 24px;}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+
+  header{background:var(--bg-1);border-bottom:1px solid var(--line);}
+  header .inner{height:64px;display:flex;align-items:center;}
+  .home{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:18px;text-decoration:none;}
+  .home img{width:36px;height:36px;border-radius:10px;}
+  .theme{margin-left:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);display:grid;place-items:center;}
+  .theme span{display:grid;}
+  .theme .ic{color:var(--text);}
+  :root[data-theme="light"] .theme .moon,:root:not([data-theme="light"]) .theme .sun{display:none;}
+
+  .hero{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:56px;align-items:center;padding-top:56px;padding-bottom:64px;}
+  h1{font-size:44px;line-height:1.15;font-weight:700;letter-spacing:-.01em;text-wrap:balance;}
+  .lead{margin-top:14px;color:var(--text-2);max-width:460px;text-wrap:pretty;}
+  .go{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin-top:26px;padding:0 28px;border-radius:999px;background:var(--action);color:#fff;font-weight:700;text-decoration:none;}
+  .go:hover{background:var(--action-hover);}
+  .note{margin-top:12px;font-size:14px;color:var(--text-3);max-width:420px;text-wrap:pretty;}
+
+  .try{background:var(--bg-1);border:1px solid var(--line);border-radius:20px;padding:22px 24px 24px;}
+  .try>label,.draft legend{display:block;padding:0;font-weight:700;}
+  .draft{margin-top:16px;}
+  .name{position:relative;margin-top:10px;}
+  .name input{width:100%;height:48px;padding:0 52px 0 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);}
+  .name button{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;border-radius:10px;background:none;display:grid;place-items:center;}
+  .name button:hover{background:var(--bg-3);}
+  .seg{display:flex;gap:4px;margin-top:10px;padding:4px;border-radius:12px;background:var(--bg-2);}
+  .seg label{flex:1;position:relative;font-size:14px;font-weight:400;color:var(--text-2);cursor:pointer;}
+  .seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
+  .seg span{display:grid;place-items:center;min-height:44px;border-radius:9px;text-align:center;line-height:1.2;}
+  .seg input:disabled+span{opacity:.5;}
+  .seg input:checked+span{background:var(--bg-3);color:var(--text);font-weight:700;}
+  .seg input:focus-visible+span{outline:3px solid var(--text);outline-offset:1px;}
+
+  .post{display:flex;gap:12px;margin-top:16px;padding:16px;border-radius:12px;border:1px solid var(--line);background:var(--dc);color:var(--dc-text);font-size:14px;line-height:1.45;}
+  .post>img{width:36px;height:36px;border-radius:50%;flex:none;}
+  .post>div{min-width:0;flex:1;}
+  .post b{color:var(--dc-name);}
+  .who{display:flex;align-items:center;gap:6px;}
+  .app{padding:1px 5px;border-radius:4px;background:#5865f2;color:#fff;font-size:11px;font-weight:700;}
+  .embed{margin-top:8px;padding:12px 14px;border-left:4px solid var(--dc-edge);border-radius:4px;background:var(--dc-in);}
+  .embed .title{font-size:16px;font-weight:700;color:var(--dc-name);overflow-wrap:anywhere;}
+  .embed p+p{margin-top:8px;}
+  .chip{padding:0 4px;border-radius:3px;background:var(--dc-chip);}
+  .join{display:inline-block;margin-top:8px;padding:6px 16px;border-radius:8px;background:var(--dc-btn);color:var(--dc-name);}
+
+  .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+  .card{background:var(--bg-1);border:1px solid var(--line);border-radius:20px;padding:24px;}
+  h2{font-size:20px;line-height:1.3;font-weight:700;}
+  .card li{display:flex;gap:12px;margin-top:16px;color:var(--text-2);}
+  .card li .ic{margin-top:2px;}
+
+  .what{max-width:640px;margin:64px auto 0;}
+  .what div{padding:18px 0;border-bottom:1px solid var(--line);}
+  .what div:last-child{border:0;}
+  .what h3{font-size:16px;font-weight:700;}
+  .what p{margin-top:4px;color:var(--text-2);text-wrap:pretty;}
+  .end h2{overflow-wrap:anywhere;}
+  .end{margin-top:40px;text-align:center;}
+  .end .go{margin-top:20px;}
+  .end .note{margin:14px auto 0;}
+  .note a{display:inline-block;padding:10px 0;margin:-10px 0;}
+
+  footer{margin-top:64px;border-top:1px solid var(--line);color:var(--text-3);font-size:14px;}
+  footer .inner{padding-top:24px;padding-bottom:32px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;}
+  footer nav{display:flex;gap:24px;}
+  footer nav a{padding:10px 0;margin:-10px 0;}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:minmax(0,1fr);gap:36px;}
+    .try{max-width:480px;width:100%;}
+  }
+  @media (max-width:640px){
+    .inner{padding:0 16px;}
+    .hero{padding-top:32px;padding-bottom:40px;}
+    h1{font-size:34px;}
+    .try{padding:18px;}
+    .go{display:flex;}
+    .split{grid-template-columns:minmax(0,1fr);}
+    .card{padding:20px 18px;}
+    .what{margin-top:48px;}
+    footer .inner{padding:20px 16px 28px;}
+  }
+</style>
+<script>
+  (function(){
+    var t=null;try{t=localStorage.getItem("gymcordHomeTheme");}catch(e){}
+    if(t!=="light"&&t!=="dark")t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
+    document.documentElement.setAttribute("data-theme",t);
+  })();
+</script>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <a class="home" href="../"><img src="../logo.png" alt="">Gymcord</a>
+    <button type="button" class="theme" id="theme" aria-label="Switch between light and dark"><span class="moon"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M235.54,150.21a104.84,104.84,0,0,1-37,52.91A104,104,0,0,1,32,120,103.09,103.09,0,0,1,52.88,57.48a104.84,104.84,0,0,1,52.91-37,8,8,0,0,1,10,10,88.08,88.08,0,0,0,109.8,109.8,8,8,0,0,1,10,10Z"/></svg></span><span class="sun"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm8,24a64,64,0,1,0,64,64A64.07,64.07,0,0,0,128,64ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></svg></span></button>
+  </div>
+</header>
+
+<main class="inner">
+  <section class="hero">
+    <div>
+      <h1>Yes, you can host a league.</h1>
+      <p class="lead">Any Gymcord member can, with no training or special role. Always wanted a freshmen-only league? Go make one. It's free with no ads.</p>
+      <a class="go" href="https://gymcorddiscord.github.io/fantasy/#/create" data-create aria-describedby="after">Create a league</a>
+      <p class="note" id="after">You'll log in with Discord first.</p>
+      <p class="note" id="by"></p>
+    </div>
+
+    <form class="try" id="try">
+      <label for="name">What would you call it?</label>
+      <div class="name">
+        <input id="name" type="text" maxlength="28" autocomplete="off" value="Chalk Is Cheap">
+        <button type="button" id="dice" aria-label="Suggest another name"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M192,28H64A36,36,0,0,0,28,64V192a36,36,0,0,0,36,36H192a36,36,0,0,0,36-36V64A36,36,0,0,0,192,28Zm12,164a12,12,0,0,1-12,12H64a12,12,0,0,1-12-12V64A12,12,0,0,1,64,52H192a12,12,0,0,1,12,12ZM104,88A16,16,0,1,1,88,72,16,16,0,0,1,104,88Zm40,40a16,16,0,1,1-16-16A16,16,0,0,1,144,128Zm40-40a16,16,0,1,1-16-16A16,16,0,0,1,184,88Zm-80,80a16,16,0,1,1-16-16A16,16,0,0,1,104,168Zm80,0a16,16,0,1,1-16-16A16,16,0,0,1,184,168Z"/></svg></button>
+        <span class="sr" id="said" role="status"></span>
+      </div>
+      <fieldset class="draft">
+        <legend>How would you draft?</legend>
+        <div class="seg">
+        <label><input type="radio" name="draft" value="live" checked><span>Live draft</span></label>
+        <label><input type="radio" name="draft" value="auto"><span>Autodraft</span></label>
+        <label><input type="radio" name="draft" value="own"><span>We draft ourselves</span></label>
+        </div>
+      </fieldset>
+      <div class="post" role="group" aria-label="Example Discord post">
+        <img src="../logo.png" alt="">
+        <div>
+          <p class="who"><b>Fantasy Bot</b><span class="app">APP</span></p>
+          <p>New league, hosted by <b>you</b></p>
+          <div class="embed">
+            <p class="title" id="title">Chalk Is Cheap</p>
+            <p>🔰 <b>Good for beginners?</b> Yes</p>
+            <p class="how">📋 <b>Draft</b><br><span id="how"></span></p>
+            <p>👥 <b>Spots</b><br>1 of 8 taken</p>
+          </div>
+          <span class="join">Join league</span>
+        </div>
+      </div>
+      <p class="note">This is a short version of what our bot can post on Discord for you. Nothing gets posted from this page.</p>
+    </form>
+  </section>
+
+  <div class="split">
+    <section class="card">
+      <h2>What you do</h2>
+      <ul>
+        <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M40,92H70.06a36,36,0,0,0,67.88,0H216a12,12,0,0,0,0-24H137.94a36,36,0,0,0-67.88,0H40a12,12,0,0,0,0,24Zm64-24A12,12,0,1,1,92,80,12,12,0,0,1,104,68Zm112,96H201.94a36,36,0,0,0-67.88,0H40a12,12,0,0,0,0,24h94.06a36,36,0,0,0,67.88,0H216a12,12,0,0,0,0-24Zm-48,24a12,12,0,1,1,12-12A12,12,0,0,1,168,188Z"/></svg><span>Name your league and pick the rules. It's five short screens.</span></li>
+        <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M252,120a52.06,52.06,0,0,0-52-52H160.32c-3.44-.21-52.6-4-99.46-43.3A20,20,0,0,0,28,40V200a19.8,19.8,0,0,0,11.54,18.12,19.86,19.86,0,0,0,21.32-2.81A192.92,192.92,0,0,1,144,174.47v26.2a20,20,0,0,0,8.9,16.64,11.35,11.35,0,0,0,1.39.8l14.44,7.06A20,20,0,0,0,198.37,213l11.09-41.82A52.07,52.07,0,0,0,252,120ZM52,191.63V48.4c36.17,28.07,72.17,38.1,92,41.66V150C124.17,153.52,88.17,163.55,52,191.63ZM176.39,202.2,168,198.1V172h16.4ZM200,148H168V92h32a28,28,0,1,1,0,56Z"/></svg><span>Post it in the Gymcord Discord, or send friends the link.</span></li>
+        <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M234.49,111.07,90.41,22.94A20,20,0,0,0,60,39.87V216.13a20,20,0,0,0,30.41,16.93l144.08-88.13a19.82,19.82,0,0,0,0-33.86ZM84,208.85V47.15L216.16,128Z"/></svg><span>If it's a live draft, start it when everyone's there.</span></li>
+        <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,20A108,108,0,0,0,31.85,177.23L21,209.66A20,20,0,0,0,46.34,235l32.43-10.81A108,108,0,1,0,128,20Zm0,192a84,84,0,0,1-42.06-11.27,12,12,0,0,0-6-1.62,12.1,12.1,0,0,0-3.8.62l-29.79,9.93,9.93-29.79a12,12,0,0,0-1-9.81A84,84,0,1,1,128,212Z"/></svg><span>Answer a question now and then.</span></li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>What the site does</h2>
+      <ul>
+        <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm68-84a12,12,0,0,1-12,12H128a12,12,0,0,1-12-12V72a12,12,0,0,1,24,0v44h44A12,12,0,0,1,196,128Z"/></svg><span>Runs a live draft or autodraft, and picks for anyone who can't make it.</span></li>
+        <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,84H180.2l7.61-41.85a12,12,0,0,0-23.62-4.3L155.8,84H116.2l7.61-41.85a12,12,0,1,0-23.62-4.3L91.8,84H48a12,12,0,0,0,0,24H87.44l-7.27,40H32a12,12,0,0,0,0,24H75.8l-7.61,41.85a12,12,0,0,0,9.66,14A11.43,11.43,0,0,0,80,228a12,12,0,0,0,11.8-9.86L100.2,172h39.6l-7.61,41.85a12,12,0,0,0,9.66,14,11.43,11.43,0,0,0,2.16.2,12,12,0,0,0,11.8-9.86L164.2,172H208a12,12,0,0,0,0-24H168.56l7.27-40H224a12,12,0,0,0,0-24Zm-79.83,64H104.56l7.27-40h39.61Z"/></svg><span>Can make a private Discord channel when you post your league, and adds people as they join.</span></li>
+        <li><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232,60H212V48a12,12,0,0,0-12-12H56A12,12,0,0,0,44,48V60H24A20,20,0,0,0,4,80V96a44.05,44.05,0,0,0,44,44h.77A84.18,84.18,0,0,0,116,195.15V212H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24H140V195.11c30.94-4.51,56.53-26.2,67-55.11h1a44.05,44.05,0,0,0,44-44V80A20,20,0,0,0,232,60ZM28,96V84H44v28c0,1.21,0,2.41.09,3.61A20,20,0,0,1,28,96Zm160,15.1c0,33.33-26.71,60.65-59.54,60.9A60,60,0,0,1,68,112V60H188ZM228,96a20,20,0,0,1-16.12,19.62c.08-1.5.12-3,.12-4.52V84h16Z"/></svg><span>Adds up the scores and keeps the standings all season.</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="what">
+    <h2 class="sr">Common worries</h2>
+    <div><h3>What if nobody joins?</h3><p>You only need one friend. A live draft works with two teams, and the site skips the empty spots.</p></div>
+    <div><h3>What if someone stops playing?</h3><p>The site keeps the league going. Most leagues remove a team after three weeks in a row with no lineup. In Versus and Duel leagues, the site fills in the missed lineup instead.</p></div>
+    <div><h3>What if I get busy?</h3><p>You can hand the league to one of your players and keep your own team.</p></div>
+    <div><h3>Do I have to play too?</h3><p>No. You can host without a team.</p></div>
+  </section>
+
+  <section class="end">
+    <h2 id="needs">Your league needs a host.</h2>
+    <a class="go" href="https://gymcorddiscord.github.io/fantasy/#/create" data-create>Create a league</a>
+    <p class="note">More questions? <a href="https://gymcorddiscord.github.io/fantasy/#/faq">Read the FAQ</a></p>
+  </section>
+</main>
+
+<footer><div class="inner"><span>Made with &lt;3 by Gymcord</span><nav aria-label="About"><a href="https://gymcorddiscord.github.io/fantasy/#/credits">Credits</a><a href="https://gymcorddiscord.github.io/gymcord-home/terms.html">Terms &amp; Privacy</a></nav></div></footer>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  $("theme").addEventListener("click",function(){
+    var r=document.documentElement,t=r.getAttribute("data-theme")==="light"?"dark":"light";
+    r.setAttribute("data-theme",t);
+    try{localStorage.setItem("gymcordHomeTheme",t);}catch(e){}
+  });
+
+  /* Dates for the 2027 season. Same as autodraftDeadline() and the Week 1 lock in Fantasy's lib/season.ts.
+     UPDATE when leagues can start mid-season (planned for January 2027). */
+  var last=new Date("2027-01-07T12:00:00-05:00"),lock=new Date("2027-01-08T09:00:00-05:00"),now=new Date();
+  function at(d){return new Intl.DateTimeFormat("en-US",{weekday:"long",month:"long",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(d);}
+  $("by").textContent=now<last?"Drafts on the site have to happen by "+at(last)+", so give your friends time to join."
+    :now<lock?"Drafts on the site are closed for this season. You can still host if you draft on your own before "+at(lock)+"."
+    :"Week 1 has locked, so it's too late to start a league right now.";
+  if(now>=last)[].forEach.call($("try").elements.draft,function(r){if(r.value==="own")r.checked=true;else r.disabled=true;});
+
+  /* Shortened from the bot's own wording: supabase/functions/discord-league/message.ts in the Fantasy repo. */
+  var HOW={
+    live:"Live draft on the site. Can't make it? The site picks from your draft list.",
+    auto:"Autodraft. Rank the gymnasts you want, and the site drafts your team.",
+    own:"Your league drafts outside the site, then you add your gymnasts here."
+  };
+  var NAMES=["Chalk Is Cheap","The Uneven Bar Tab","Beam Me Up","Bite Club","Stick or Treat","Deduction Junction","Split Decisions","Wolf Turn Pack","Home Scoring Advantage"],i=0;
+  var mine=false;
+  function show(){
+    var n=$("name").value.trim()||"Your league";
+    $("title").textContent=n;$("needs").textContent=n+" needs a host.";
+    /* A name they typed or rolled goes along to Fantasy's form. The one the page starts with doesn't. */
+    var typed=$("name").value.trim();
+    [].forEach.call(document.querySelectorAll("[data-create]"),function(a){a.href="https://gymcorddiscord.github.io/fantasy/#/create"+(mine&&typed?"?name="+encodeURIComponent(typed):"");});
+    $("how").textContent=HOW[$("try").elements.draft.value];
+  }
+  $("dice").addEventListener("click",function(){
+    mine=true;
+    /* A name they typed joins the list, so tapping around brings it back. */
+    var typed=$("name").value.trim();
+    if(typed&&NAMES.indexOf(typed)<0)NAMES.splice(i,0,typed);
+    i=(i+1)%NAMES.length;$("name").value=$("said").textContent=NAMES[i];show();
+  });
+  $("name").addEventListener("input",function(){mine=true;});
+  $("try").addEventListener("input",show);
+  $("try").addEventListener("submit",function(e){e.preventDefault();});
+  show();
+})();
+</script>
+</body>
+</html>
